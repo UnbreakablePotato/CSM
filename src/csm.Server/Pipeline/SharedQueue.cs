@@ -10,6 +10,7 @@ namespace csm.Server.Pipeline
     public record MatchData(string region, DTO.Match.MatchResponse matchData);
     public class SharedQueue
     {
+        public Channel<DTO.Ladder> LadderChannel { get; } = Channel.CreateUnbounded<DTO.Ladder>();
         public Channel<string> PuuidsChannel { get; } = Channel.CreateUnbounded<string>();
 
         public Channel<Match> MatchIdsChannel { get; } = Channel.CreateUnbounded<Match>();

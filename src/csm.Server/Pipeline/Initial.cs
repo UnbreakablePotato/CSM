@@ -41,6 +41,8 @@ namespace csm.Server.Pipeline
                             continue;
                         }
 
+                        await _sharedQueue.LadderChannel.Writer.WriteAsync(ladder, stoppingToken);
+
                         foreach (var entry in ladder.Entries)
                         {
                             if (!string.IsNullOrEmpty(entry.Puuid) && _sharedQueue.VisitedPuuids.TryAdd(entry.Puuid, true))

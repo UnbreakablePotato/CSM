@@ -160,36 +160,122 @@ namespace csm.Server.Pipeline
                         var styles = matchParticipant.Perks.Styles;
                         if (styles.Count >= 2 && styles[0].Selections.Count >= 4 && styles[1].Selections.Count >= 2)
                         {
-                            var build = new Models.Build
-                            {
-                                ChampionId = matchParticipant.ChampionId,
-                                ChampionName = matchParticipant.ChampionName,
-                                ChampionIcon = "",
-                                Position = matchParticipant.IndividualPosition,
-                                Tier = tier,
-                                Item0 = matchParticipant.Item0,
-                                Item1 = matchParticipant.Item1,
-                                Item2 = matchParticipant.Item2,
-                                Item3 = matchParticipant.Item3,
-                                Item4 = matchParticipant.Item4,
-                                Item5 = matchParticipant.Item5,
-                                Item6 = matchParticipant.Item6,
-                                PrimaryStyle = styles[0].Style,
-                                Perk1 = styles[0].Selections[0].Perk,
-                                Perk2 = styles[0].Selections[1].Perk,
-                                Perk3 = styles[0].Selections[2].Perk,
-                                Perk4 = styles[0].Selections[3].Perk,
-                                SecondaryStyle = styles[1].Style,
-                                SubPerk1 = styles[1].Selections[0].Perk,
-                                SubPerk2 = styles[1].Selections[1].Perk,
-                                Defense = matchParticipant.Perks.StatPerks.Defense,
-                                Flex = matchParticipant.Perks.StatPerks.Flex,
-                                Offense = matchParticipant.Perks.StatPerks.Offense,
-                                Spell1 = matchParticipant.Summoner1Id,
-                                Spell2 = matchParticipant.Summoner2Id
-                            };
+                            int championId = matchParticipant.ChampionId;
+                            string? position = matchParticipant.IndividualPosition;
+                            int item0 = matchParticipant.Item0;
+                            int item1 = matchParticipant.Item1;
+                            int item2 = matchParticipant.Item2;
+                            int item3 = matchParticipant.Item3;
+                            int item4 = matchParticipant.Item4;
+                            int item5 = matchParticipant.Item5;
+                            int item6 = matchParticipant.Item6;
+                            int spell1 = matchParticipant.Summoner1Id;
+                            int spell2 = matchParticipant.Summoner2Id;
+                            int primaryStyle = styles[0].Style;
+                            int perk1 = styles[0].Selections[0].Perk;
+                            int perk2 = styles[0].Selections[1].Perk;
+                            int perk3 = styles[0].Selections[2].Perk;
+                            int perk4 = styles[0].Selections[3].Perk;
+                            int secondaryStyle = styles[1].Style;
+                            int subPerk1 = styles[1].Selections[0].Perk;
+                            int subPerk2 = styles[1].Selections[1].Perk;
+                            int defense = matchParticipant.Perks.StatPerks.Defense;
+                            int flex = matchParticipant.Perks.StatPerks.Flex;
+                            int offense = matchParticipant.Perks.StatPerks.Offense;
+                            int winIncrement = matchParticipant.Win ? 1 : 0;
 
-                            dbContext.Builds.Add(build);
+                            var existingBuild = dbContext.Builds.Local.FirstOrDefault(x =>
+                                x.ChampionId == championId &&
+                                x.Tier == tier &&
+                                x.Position == position &&
+                                x.Item0 == item0 &&
+                                x.Item1 == item1 &&
+                                x.Item2 == item2 &&
+                                x.Item3 == item3 &&
+                                x.Item4 == item4 &&
+                                x.Item5 == item5 &&
+                                x.Item6 == item6 && 
+                                x.Spell1 == spell1 &&
+                                x.Spell2 == spell2 &&
+                                x.PrimaryStyle == primaryStyle &&
+                                x.Perk1 == perk1 &&
+                                x.Perk2 == perk2 &&
+                                x.Perk3 == perk3 &&
+                                x.Perk4 == perk4 &&
+                                x.SecondaryStyle == secondaryStyle &&
+                                x.SubPerk1 == subPerk1 &&
+                                x.SubPerk2 == subPerk2 &&
+                                x.Defense == defense &&
+                                x.Flex == flex &&
+                                x.Offense == offense)
+                                ?? await dbContext.Builds.FirstOrDefaultAsync(x =>
+                                    x.ChampionId == championId &&
+                                    x.Position == position &&
+                                    x.Tier == tier &&
+                                    x.Item0 == item0 &&
+                                    x.Item1 == item1 &&
+                                    x.Item2 == item2 &&
+                                    x.Item3 == item3 &&
+                                    x.Item4 == item4 &&
+                                    x.Item5 == item5 &&
+                                    x.Item6 == item6 &&
+                                    x.Spell1 == spell1 &&
+                                    x.Spell2 == spell2 &&
+                                    x.PrimaryStyle == primaryStyle &&
+                                    x.Perk1 == perk1 &&
+                                    x.Perk2 == perk2 &&
+                                    x.Perk3 == perk3 &&
+                                    x.Perk4 == perk4 &&
+                                    x.SecondaryStyle == secondaryStyle &&
+                                    x.SubPerk1 == subPerk1 &&
+                                    x.SubPerk2 == subPerk2 &&
+                                    x.Defense == defense &&
+                                    x.Flex == flex &&
+                                    x.Offense == offense,
+                                    stoppingToken);
+
+                            if (existingBuild != null)
+                            {
+                                existingBuild.GamesPlayed += 1;
+                                existingBuild.Wins += winIncrement;
+                                existingBuild.Winrate = (double)existingBuild.Wins / existingBuild.GamesPlayed * 100.0;
+                            }
+                            else
+                            {
+                                var build = new Models.Build
+                                {
+                                    ChampionId = championId,
+                                    ChampionName = matchParticipant.ChampionName,
+                                    ChampionIcon = "",
+                                    Position = position,
+                                    Tier = tier,
+                                    Item0 = item0,
+                                    Item1 = item1,
+                                    Item2 = item2,
+                                    Item3 = item3,
+                                    Item4 = item4,
+                                    Item5 = item5,
+                                    Item6 = item6,
+                                    PrimaryStyle = primaryStyle,
+                                    Perk1 = perk1,
+                                    Perk2 = perk2,
+                                    Perk3 = perk3,
+                                    Perk4 = perk4,
+                                    SecondaryStyle = secondaryStyle,
+                                    SubPerk1 = subPerk1,
+                                    SubPerk2 = subPerk2,
+                                    Defense = defense,
+                                    Flex = flex,
+                                    Offense = offense,
+                                    Spell1 = spell1,
+                                    Spell2 = spell2,
+                                    GamesPlayed = 1,
+                                    Wins = winIncrement,
+                                    Winrate = winIncrement * 100.0
+                                };
+
+                                dbContext.Builds.Add(build);
+                            }
                         }
                     }
 
