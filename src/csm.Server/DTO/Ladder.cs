@@ -11,6 +11,8 @@
         public required bool Veteran { get; set; }
         public required bool FreshBlood { get; set; }
         public required bool Inactive { get; set; }
+
+        public Byte[]? ProfileIcon { get; set; }
     }
     public class Ladder
     {

@@ -11,8 +11,12 @@
 
         public string ChampionName { get; set; } = string.Empty;
 
+        public string Position { get; set; } = string.Empty;
+
         public double Winrate { get; set; }
 
         public double Pickrate { get; set; }
+
+        public double TotalGames { get; set; }
     }
 }
