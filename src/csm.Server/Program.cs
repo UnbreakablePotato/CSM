@@ -144,6 +144,26 @@ Get a champions build based on tier and lane
 build.MapGet("/{championName}", (string championName, string lane, string tier) => ...) 
 */
 
+build.MapGet("/{championName}/{position}", async (csm.Server.Services.BuildService buildService, string championName, string position) =>
+{
+    var obj = await buildService.GetBuildAsync(championName, position);
+    if (obj == null)
+    {
+        return Results.NotFound($"Could not return a build for champion '{championName}' in position '{position}'");
+    }
+    return Results.Ok(obj);
+});
+
+build.MapGet("/{championName}/{position}/{tier}", async (csm.Server.Services.BuildService buildService, string championName, string position, int tier) =>
+{
+    var obj = await buildService.GetSpecificTierBuildAsync(championName, tier.ToString(), position);
+    if (obj == null)
+    {
+        return Results.NotFound($"Could not return a build for champion '{championName}' in position '{position}' and tier '{tier}'");
+    }
+    return Results.Ok(obj);
+});
+
 var tierlist = app.MapGroup("/api/v1/tierlist");
 
 tierlist.MapGet("/", async (csm.Server.Services.TierlistService tierlistservice) =>
@@ -156,6 +176,18 @@ tierlist.MapGet("/", async (csm.Server.Services.TierlistService tierlistservice)
     }
 
     return Results.Ok(obj);   
+});
+
+tierlist.MapGet("/{position}", async (csm.Server.Services.TierlistService tierlistservice, string position) =>
+{
+    var obj = await tierlistservice.GetSpecificTierlistAsync(position);
+
+    if (obj == null)
+    {
+        return Results.NotFound("Could not return a tier list for the specified position");
+    }
+
+    return Results.Ok(obj);
 });
 
 app.Run();
