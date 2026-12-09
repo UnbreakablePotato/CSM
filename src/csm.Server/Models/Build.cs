@@ -4,10 +4,15 @@ namespace csm.Server.Models
 {
     [Index(
     nameof(ChampionId),
+    nameof(Tier),
     nameof(Position),
     nameof(Item0),
     nameof(Item1),
     nameof(Item2),
+    nameof(Item3),
+    nameof(Item4),
+    nameof(Item5),
+    nameof(Item6),
     nameof(Spell1),
     nameof(Spell2),
     nameof(PrimaryStyle),
@@ -78,6 +83,8 @@ namespace csm.Server.Models
         public int Spell2 { get; set; }
 
         public double Winrate { get; set; }
+
+        public int Wins { get; set; }
 
         public int GamesPlayed { get; set; }
 
