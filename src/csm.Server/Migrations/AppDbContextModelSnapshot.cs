@@ -106,16 +106,19 @@ namespace csm.Server.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Tier")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<double>("Winrate")
                         .HasColumnType("float");
 
+                    b.Property<int>("Wins")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("ChampionId", "Position", "Item0", "Item1", "Item2", "Spell1", "Spell2", "PrimaryStyle", "Perk1", "Perk2", "Perk3", "Perk4", "SecondaryStyle", "SubPerk1", "SubPerk2", "Defense", "Flex", "Offense")
+                    b.HasIndex("ChampionId", "Tier", "Position", "Item0", "Item1", "Item2", "Item3", "Item4", "Item5", "Item6", "Spell1", "Spell2", "PrimaryStyle", "Perk1", "Perk2", "Perk3", "Perk4", "SecondaryStyle", "SubPerk1", "SubPerk2", "Defense", "Flex", "Offense")
                         .IsUnique()
-                        .HasFilter("[Position] IS NOT NULL");
+                        .HasFilter("[Tier] IS NOT NULL AND [Position] IS NOT NULL");
 
                     b.ToTable("Builds");
                 });
