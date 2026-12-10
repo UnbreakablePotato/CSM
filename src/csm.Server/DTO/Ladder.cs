@@ -2,7 +2,9 @@
 {
     public class Entries
     {
-        public string? SummonerName { get; set; }
+        public string? GameName { get; set; }
+
+        public string? TagLine { get; set; }
         public required string Puuid { get; set; }
         public required int LeaguePoints { get; set; }
         public required int Wins { get; set; }
@@ -12,10 +14,11 @@
         public required bool FreshBlood { get; set; }
         public required bool Inactive { get; set; }
 
-        public Byte[]? ProfileIcon { get; set; }
+        public int ProfileIconId { get; set; }
     }
     public class Ladder
     {
+        public string? Server { get; set; }
         public string? Tier { get; set; }
         public string? Queue { get; set; }
         public List<Entries>? Entries { get; set; } 
