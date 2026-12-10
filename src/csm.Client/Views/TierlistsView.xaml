@@ -1,0 +1,230 @@
+<UserControl x:Class="csm.Client.Views.TierlistsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:csm.Client.Views"
+             xmlns:vm="clr-namespace:csm.Client.ViewModel"
+             mc:Ignorable="d"
+             d:DesignHeight="450" d:DesignWidth="800"
+             d:DataContext="{d:DesignInstance Type=vm:TierlistViewModel}">
+
+    <UserControl.Resources>
+        <BitmapImage x:Key="FallBackImage" UriSource="pack://application:,,,/Resources/FallBackIcon.png"/>
+
+        <!-- Column Header Text -->
+        <Style x:Key="TableHeaderText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#CCFFFFFF"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Translucent Blended Row -->
+        <Style x:Key="TierlistRowBorder" TargetType="Border">
+            <Setter Property="Background" Value="#4D102D50"/>
+            <Setter Property="BorderBrush" Value="#26FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Height" Value="52"/>
+            <Setter Property="Margin" Value="0,4"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#7A102D50"/>
+                    <Setter Property="BorderBrush" Value="#55FFFFFF"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Shared Cell Text -->
+        <Style x:Key="CellTextBase" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.Background>
+            <ImageBrush ImageSource="/Resources/CSMBlue.jpg"
+                        Stretch="UniformToFill"/>
+        </Grid.Background>
+
+        <!-- Transparent Layout Container (no outer box) -->
+        <Grid Margin="40,20" MaxWidth="1000">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="36"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Transparent Header directly on the background -->
+            <Border Grid.Row="0"
+                    BorderBrush="#40FFFFFF"
+                    BorderThickness="0,0,0,1"
+                    Margin="0,0,0,6"
+                    Padding="16,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="60"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="120"/>
+                        <ColumnDefinition Width="120"/>
+                        <ColumnDefinition Width="120"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0" Text="RANK" Style="{StaticResource TableHeaderText}"/>
+                    <TextBlock Grid.Column="1" Text="CHAMPION" Style="{StaticResource TableHeaderText}" HorizontalAlignment="Left" Margin="10,0,0,0"/>
+                    <TextBlock Grid.Column="2" Text="WINRATE" Style="{StaticResource TableHeaderText}"/>
+                    <TextBlock Grid.Column="3" Text="PICKRATE" Style="{StaticResource TableHeaderText}"/>
+                    <TextBlock Grid.Column="4" Text="GAMES" Style="{StaticResource TableHeaderText}"/>
+                </Grid>
+            </Border>
+
+            <!-- Scrollable Rows -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Champions}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource TierlistRowBorder}" Cursor="Hand">
+                                <Border.InputBindings>
+                                    <MouseBinding MouseAction="LeftClick"
+                                                  Command="{Binding DataContext.OpenBuildCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                  CommandParameter="{Binding}"/>
+                                </Border.InputBindings>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="60"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="120"/>
+                                        <ColumnDefinition Width="120"/>
+                                        <ColumnDefinition Width="120"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Rank -->
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding Rank}"
+                                               Style="{StaticResource CellTextBase}"
+                                               Foreground="#BFD9FF"
+                                               FontWeight="SemiBold"/>
+
+                                    <!-- Champion Icon + Name -->
+                                    <StackPanel Grid.Column="1"
+                                                Orientation="Horizontal"
+                                                VerticalAlignment="Center"
+                                                Margin="10,0,0,0">
+                                        <Image Source="{Binding Icon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}"
+                                               Width="32"
+                                               Height="32"
+                                               Stretch="UniformToFill"
+                                               VerticalAlignment="Center">
+                                            <Image.Clip>
+                                                <RectangleGeometry Rect="0,0,32,32" RadiusX="4" RadiusY="4"/>
+                                            </Image.Clip>
+                                        </Image>
+                                        <TextBlock Text="{Binding Name}"
+                                                   Style="{StaticResource CellTextBase}"
+                                                   Margin="10,0,0,0"
+                                                   Foreground="#FFFFFF"
+                                                   FontWeight="Bold"/>
+                                    </StackPanel>
+
+                                    <!-- Win Rate -->
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding WinRate, StringFormat={}{0:P1}}"
+                                               Style="{StaticResource CellTextBase}"
+                                               Foreground="#FFFFFF"
+                                               FontWeight="Bold"/>
+
+                                    <!-- Pick Rate -->
+                                    <TextBlock Grid.Column="3"
+                                               Text="{Binding PickRate, StringFormat={}{0:P1}}"
+                                               Style="{StaticResource CellTextBase}"
+                                               Foreground="#FFFFFF"
+                                               FontWeight="SemiBold"/>
+
+                                    <!-- Games Played -->
+                                    <TextBlock Grid.Column="4"
+                                               Text="{Binding GamesPlayed, StringFormat={}{0:N0}}"
+                                               Style="{StaticResource CellTextBase}"
+                                               Foreground="#D6E6FF"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- Loading State -->
+            <Border Grid.Row="1"
+                    Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"
+                    Background="#66102D50"
+                    BorderBrush="#26FFFFFF"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="28,20"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <TextBlock Text="Loading tier list..."
+                           Foreground="#FFFFFF"
+                           FontSize="16"
+                           FontWeight="SemiBold"/>
+            </Border>
+
+            <!-- Error State -->
+            <Border Grid.Row="1"
+                    Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}"
+                    Background="#80102D50"
+                    BorderBrush="#66FF6B6B"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="28,20"
+                    MaxWidth="520"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="{Binding ErrorMessage}"
+                               Foreground="#FFD6D6"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center"
+                               Margin="0,0,0,14"/>
+                    <Button Content="RETRY"
+                            Command="{Binding LoadTierlistCommand}"
+                            Background="#FECE3E"
+                            Foreground="#102D50"
+                            FontWeight="ExtraBold"
+                            FontSize="12"
+                            Padding="18,8"
+                            Cursor="Hand"
+                            BorderThickness="0"
+                            HorizontalAlignment="Center">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="6"/>
+                            </Style>
+                        </Button.Resources>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <!-- Empty State -->
+            <Border Grid.Row="1"
+                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}"
+                    Background="#66102D50"
+                    BorderBrush="#26FFFFFF"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="28,20"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <TextBlock Text="No tier list data available."
+                           Foreground="#BFD9FF"
+                           FontSize="15"
+                           FontWeight="SemiBold"/>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

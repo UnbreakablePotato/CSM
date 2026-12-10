@@ -1,18 +1,17 @@
-﻿<Page x:Class="csm.Client.Views.Build"
-      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-      xmlns:local="clr-namespace:csm.Client.Views"
-      xmlns:vm="clr-namespace:csm.Client.ViewModel"
-      mc:Ignorable="d" 
-      d:DesignHeight="800" d:DesignWidth="1200"
-      d:DataContext="{d:DesignInstance Type=vm:Build}"
-      Title="Build">
+<UserControl x:Class="csm.Client.Views.BuildView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:csm.Client.Views"
+             xmlns:vm="clr-namespace:csm.Client.ViewModel"
+             mc:Ignorable="d"
+             d:DesignHeight="800" d:DesignWidth="1200"
+             d:DataContext="{d:DesignInstance Type=vm:BuildViewModel}">
 
-    <Page.Resources>
+    <UserControl.Resources>
         <!-- Shared Styles -->
-        <ImageSource x:Key="FallBackImage">C:\Users\sande\source\repos\UnbreakablePotato\CSM\src\csm.Client\Resources\FallBackIcon.png</ImageSource>
+        <BitmapImage x:Key="FallBackImage" UriSource="pack://application:,,,/Resources/FallBackIcon.png"/>
 
         <!-- Dynamic Icon Binding -->
         <!-- Use this like: Source="{Binding ChampionIcon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" -->
@@ -72,7 +71,7 @@
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="Bold"/>
         </Style>
-    </Page.Resources>
+    </UserControl.Resources>
 
     <Grid>
         <Grid.Background>
@@ -116,12 +115,10 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- Subtabs -->
+                    <!-- Subtabs --><Button Content="Build" Style="{StaticResource ActiveSubTab}"/>
                     <StackPanel Orientation="Horizontal" Grid.Column="0">
-                        <Button Content="Build" Style="{StaticResource ActiveSubTab}"/>
                         
-                        <Button Content="Matchups" Style="{StaticResource SubTabButton}"/>
-                        
+       
                     </StackPanel>
 
                     <!-- Mock Filters -->
@@ -129,7 +126,6 @@
                         <Border CornerRadius="4" Background="#1D2D50" Padding="8,4" Margin="0,0,6,0">
                             <TextBlock Text="RANKED" Foreground="#A3C7FC" FontWeight="Bold" FontSize="11"/>
                         </Border>
-                        
                     </StackPanel>
                 </Grid>
 
@@ -185,7 +181,7 @@
                         </Border>
                     </StackPanel>
 
-                    <Button Content="ONE-CLICK IMPORT" Grid.Column="1" Background="#FECE3E" Foreground="#102D50" FontWeight="ExtraBold" FontSize="12" Padding="16,8" Cursor="Hand" BorderThickness="0">
+                    <Button Content="ONE-CLICK IMPORT" Grid.Column="1" Background="#FECE3E" Foreground="#102D50" FontWeight="ExtraBold" FontSize="12" Padding="16,8" Cursor="Hand" BorderThickness="0" Command="{Binding ImportBuildCommand}">
                         <Button.Resources>
                             <Style TargetType="Border">
                                 <Setter Property="CornerRadius" Value="6"/>
@@ -216,7 +212,7 @@
                             <StackPanel Grid.Column="0" HorizontalAlignment="Center">
                                 <Image Source="{Binding PrimaryTreeIcon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="32" Height="32" Margin="0,0,0,8"/>
                                 <Image Source="{Binding KeystoneIcon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="32" Height="32" Margin="0,0,0,4"/>
-                                <Image Source="{Binding PrimaryRune1Icon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="24" Height="24" Opacity="0.3" Margin="0,0,0,4"/>
+                                <Image Source="{Binding PrimaryRune1Icon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="24" Height="24" Margin="0,0,0,4"/>
                                 <Image Source="{Binding PrimaryRune2Icon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="24" Height="24" Margin="0,0,0,4"/>
                                 <Image Source="{Binding PrimaryRune3Icon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="24" Height="24" Margin="0,0,0,4"/>
                             </StackPanel>
@@ -228,8 +224,7 @@
                             <StackPanel Grid.Column="2" HorizontalAlignment="Center">
                                 <Image Source="{Binding SecondaryTreeIcon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="26" Height="26" Margin="0,4,0,12"/>
                                 <Image Source="{Binding SecondaryRune1Icon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="24" Height="24" Margin="0,0,0,4"/>
-                                <Image Source="{Binding SecondaryRune2Icon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="24" Height="24" Opacity="0.3" Margin="0,0,0,4"/>
-                                <Image Source="{Binding SecondaryRune3Icon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="24" Height="24" Margin="0,0,0,4"/>
+                                <Image Source="{Binding SecondaryRune2Icon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="24" Height="24" Margin="0,0,0,4"/>
                             </StackPanel>
                         </Grid>
                     </StackPanel>
@@ -244,11 +239,11 @@
 
                         <TextBlock Text="SPELL ORDER" Style="{StaticResource SectionHeader}" Margin="0,0,0,12"/>
                         <StackPanel Orientation="Horizontal">
-                            <Image Source="{Binding SpellQIcon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="24" Height="24"/>
+                            <Image Source="{Binding QIcon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="24" Height="24"/>
                             <TextBlock Text="&gt;" Foreground="#5A6B82" VerticalAlignment="Center" Margin="4,0"/>
-                            <Image Source="{Binding SpellEIcon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="24" Height="24"/>
+                            <Image Source="{Binding EIcon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="24" Height="24"/>
                             <TextBlock Text="&gt;" Foreground="#5A6B82" VerticalAlignment="Center" Margin="4,0"/>
-                            <Image Source="{Binding SpellWIcon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="24" Height="24"/>
+                            <Image Source="{Binding WIcon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="24" Height="24"/>
                         </StackPanel>
                     </StackPanel>
 
@@ -262,26 +257,13 @@
                         <TextBlock Grid.Row="0" Text="ITEMS &amp; BUILD PATH" Style="{StaticResource SectionHeader}" Margin="0,0,0,12"/>
 
                         <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Top">
-                            <!-- Starter Items -->
-                            <StackPanel Margin="0,0,20,0">
-                                <TextBlock Text="Starter" Foreground="#8A9CB3" FontSize="11" Margin="0,0,0,6"/>
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Source="{Binding StartItem1Icon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="28" Height="28" Margin="0,0,6,0"/>
-                                    <Image Source="{Binding StartItem2Icon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="28" Height="28"/>
-                                </StackPanel>
-                            </StackPanel>
-
-                            <!-- Boots Selection -->
-                            <StackPanel Margin="0,0,32,0">
-                                <TextBlock Text="Boots" Foreground="#8A9CB3" FontSize="11" Margin="0,0,0,6"/>
-                                <Image Source="{Binding BootsIcon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="28" Height="28"/>
-                            </StackPanel>
-
                             <!-- Main Recommended Path -->
                             <StackPanel>
                                 <TextBlock Text="Full Build Path" Foreground="#8A9CB3" FontSize="11" Margin="0,0,0,6"/>
                                 <StackPanel Orientation="Horizontal">
-                                    <Image Source="{Binding MythicIcon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="28" Height="28"/>
+                                    <Image Source="{Binding Item0Icon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="28" Height="28"/>
+                                    <TextBlock Text="&gt;" Foreground="#5A6B82" VerticalAlignment="Center" Margin="6,0"/>
+                                    <Image Source="{Binding Item1Icon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="28" Height="28"/>
                                     <TextBlock Text="&gt;" Foreground="#5A6B82" VerticalAlignment="Center" Margin="6,0"/>
                                     <Image Source="{Binding Item2Icon, TargetNullValue={StaticResource FallBackImage}, FallbackValue={StaticResource FallBackImage}}" Width="28" Height="28"/>
                                     <TextBlock Text="&gt;" Foreground="#5A6B82" VerticalAlignment="Center" Margin="6,0"/>
@@ -299,4 +281,4 @@
             </StackPanel>
         </ScrollViewer>
     </Grid>
-</Page>
+</UserControl>

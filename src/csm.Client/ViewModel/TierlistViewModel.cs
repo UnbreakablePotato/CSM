@@ -1,30 +1,110 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System.Collections.ObjectModel;
+using System.Net.Http;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using csm.Client.Services;
 
-namespace csm.Client.ViewModel
+namespace csm.Client.ViewModel;
+
+public partial class TierlistViewModel : ObservableObject
 {
-    public class TierlistViewModel
-    {
-        public List<TierlistRow> Champions { get; set; } = new()
-        {
-        new TierlistRow
-        {
-            Rank = 1,
-            Name = "Ahri",
-            WinRate = 0.524,
-            PickRate = 0.15,
-            GamesPlayed = 10000
-        },
-        new TierlistRow
-        {
-            Rank = 2,
-            Name = "Yasuo",
-            WinRate = 0.512,
-            PickRate = 0.20,
-            GamesPlayed = 15000
-        }
-    };
+    private readonly INavigationService _navigationService;
+    private readonly ICSMApiService _apiService;
+    private readonly IDataDragonService _datadragon;
+    private readonly ILCUApiService _lcuService;
 
-}
+    public ObservableCollection<TierlistRow> Champions { get; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEmpty))]
+    private bool _isLoading;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasError))]
+    [NotifyPropertyChangedFor(nameof(IsEmpty))]
+    private string? _errorMessage;
+
+    public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
+
+    public bool IsEmpty => !IsLoading && !HasError && Champions.Count == 0;
+
+    public TierlistViewModel(INavigationService navigationService, ICSMApiService apiService, IDataDragonService datadragon, ILCUApiService lcuService)
+    {
+        _navigationService = navigationService;
+        _apiService = apiService;
+        _datadragon = datadragon;
+        _lcuService = lcuService;
+    }
+
+    [RelayCommand]
+    public async Task LoadTierlistAsync(CancellationToken cancellationToken = default)
+    {
+        IsLoading = true;
+        ErrorMessage = null;
+
+        try
+        {
+            var response = await _apiService.GetTierlistAsync(cancellationToken);
+
+            Champions.Clear();
+            if (response?.TierlistCollection is { Count: > 0 } rows)
+            {
+                foreach (var row in rows.OrderBy(r => r.Rank))
+                {
+                    Champions.Add(new TierlistRow
+                    {
+                        Rank = row.Rank,
+                        Name = row.ChampionName,
+                        Position = row.Position,
+                        WinRate = row.Winrate / 100.0,
+                        PickRate = row.Pickrate / 100.0,
+                        GamesPlayed = (int)Math.Round(row.TotalGames)
+                    });
+                }
+
+                _ = LoadIconsAsync(Champions.ToList(), cancellationToken);
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Navigation cancelled the request; do not display an error.
+        }
+        catch (TaskCanceledException)
+        {
+            ErrorMessage = "Request timed out while contacting the CSM server.";
+        }
+        catch (HttpRequestException ex)
+        {
+            ErrorMessage = $"Unable to reach the CSM server ({ex.Message}).";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Failed to load tier list: {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
+            OnPropertyChanged(nameof(IsEmpty));
+        }
+    }
+
+    private async Task LoadIconsAsync(IReadOnlyList<TierlistRow> rows, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.WhenAll(rows.Select(async row =>
+                row.Icon = await _datadragon.GetChampionIconAsync(row.Name, cancellationToken)));
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    [RelayCommand]
+    private void OpenBuild(TierlistRow? champion)
+    {
+        var buildViewModel = new BuildViewModel(champion, _navigationService, _apiService, _datadragon, _lcuService);
+        _navigationService.NavigateTo(buildViewModel);
+        _ = buildViewModel.LoadBuildAsync();
+    }
 }

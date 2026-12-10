@@ -4,8 +4,10 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:csm.Client"
+        xmlns:vm="clr-namespace:csm.Client.ViewModel"
         mc:Ignorable="d"
-        Title="MainWindow" Height="750" Width="1200">
+        d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
+        Title="" Height="750" Width="1200">
     <Window.Resources>
 
         <Style x:Key="NavigationButton" TargetType="Button">
@@ -73,7 +75,7 @@
             <!-- Navigation bar -->
             <RowDefinition Height="60"/>
 
-            <!-- Page content -->
+            <!-- View content -->
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <!-- Navigation bar -->
@@ -83,52 +85,60 @@
             VerticalAlignment="Stretch">
 
             <Button Content="Home"
-            Style="{StaticResource NavigationButton}"
-            Click="Home_Click"/>
+                    Style="{StaticResource NavigationButton}"
+                    Command="{Binding NavigateHomeCommand}"/>
 
             <Button Content="Tier Lists"
-            Style="{StaticResource NavigationButton}"
-            Click="Tierlist_Click"/>
+                    Style="{StaticResource NavigationButton}"
+                    Command="{Binding NavigateTierlistsCommand}"/>
 
             <Button Content="Leaderboard"
-            Style="{StaticResource NavigationButton}"
-            Click="Leaderboard_Click"/>
-            
-            <StackPanel x:Name="search" Orientation="Horizontal" Width="429" Visibility="Collapsed" KeyDown="Search_KeyDown">
-                <ComboBox Width="80"
-      Height="30"
-      VerticalContentAlignment="Center"
-      HorizontalContentAlignment="Center"
-      FontSize="18"
-      FontFamily="pack://application:,,,/YourAssemblyName;component/Fonts/#Exo 2"
-      FontWeight="bold"
-      SelectedIndex="0">
-                    <ComboBoxItem Content="EUW"/>
-                    <ComboBoxItem Content="EUNE"/>
-                    <ComboBoxItem Content="NA"/>
-                    <ComboBoxItem Content="KR"/>
-                </ComboBox>
+                    Style="{StaticResource NavigationButton}"
+                    Command="{Binding NavigateLeaderboardCommand}"/>
 
-                <TextBox x:Name="GameNameBox" Width="200" Height="30" FontFamily="pack://application:,,,/YourAssemblyName;component/Fonts/#Exo 2" Margin="10" ToolTip="gamename" VerticalContentAlignment="Center"/>
+            <StackPanel x:Name="search"
+                        Orientation="Horizontal"
+                        Width="429"
+                        Visibility="{Binding IsSearchVisible, Converter={StaticResource BoolToVis}}">
+                <StackPanel.InputBindings>
+                    <KeyBinding Key="Return" Command="{Binding SearchCommand}"/>
+                </StackPanel.InputBindings>
+
+                <ComboBox Width="80"
+                          Height="30"
+                          VerticalContentAlignment="Center"
+                          HorizontalContentAlignment="Center"
+                          FontSize="18"
+                          FontFamily="pack://application:,,,/YourAssemblyName;component/Fonts/#Exo 2"
+                          FontWeight="bold"
+                          ItemsSource="{Binding Regions}"
+                          SelectedItem="{Binding SelectedRegion}"/>
+
+                <TextBox x:Name="GameNameBox"
+                         Width="200"
+                         Height="30"
+                         FontFamily="pack://application:,,,/YourAssemblyName;component/Fonts/#Exo 2"
+                         Margin="10"
+                         ToolTip="gamename"
+                         VerticalContentAlignment="Center"
+                         Text="{Binding GameName, UpdateSourceTrigger=PropertyChanged}"/>
 
                 <TextBlock Text="#" Margin="0" VerticalAlignment="Center" FontSize="26"/>
 
-                <TextBox x:Name="TagBox" Width="100" Height="30" FontFamily="pack://application:,,,/YourAssemblyName;component/Fonts/#Exo 2" Margin="10" ToolTip="tag" VerticalContentAlignment="Center"/>
-
-
-
-                
-
+                <TextBox x:Name="TagBox"
+                         Width="100"
+                         Height="30"
+                         FontFamily="pack://application:,,,/YourAssemblyName;component/Fonts/#Exo 2"
+                         Margin="10"
+                         ToolTip="tag"
+                         VerticalContentAlignment="Center"
+                         Text="{Binding Tag, UpdateSourceTrigger=PropertyChanged}"/>
             </StackPanel>
 
         </StackPanel>
 
-
-        <Frame x:Name="MainFrame"
-         Grid.Row="1"
-         Navigated="MainFrame_Navigated"
-         NavigationUIVisibility="Hidden"/>
-
+        <ContentControl Grid.Row="1"
+                        Content="{Binding CurrentViewModel}"/>
 
     </Grid>
 </Window>

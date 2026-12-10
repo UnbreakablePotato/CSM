@@ -1,22 +1,29 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System.Windows.Media.Imaging;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace csm.Client.ViewModel
 {
-    public class TierlistRow
+    public class TierlistRow : ObservableObject
     {
-        public int Rank { get; set; } = 1;
+        public int Rank { get; set; }
 
-        public string Name { get; set; } = "Ahri";
+        public string Name { get; set; } = string.Empty;
 
-        public int Lane { get; set; } = 3;
+        public string Position { get; set; } = string.Empty;
 
-        public double WinRate { get; set; } = 59.00;
+        public int Lane { get; set; }
 
-        public double PickRate { get; set; } = 10.3;
+        public double WinRate { get; set; }
 
-        public int GamesPlayed { get; set; } = 4230;
+        public double PickRate { get; set; }
 
+        public int GamesPlayed { get; set; }
+
+        private BitmapImage? _icon;
+        public BitmapImage? Icon
+        {
+            get => _icon;
+            set => SetProperty(ref _icon, value);
+        }
     }
 }
