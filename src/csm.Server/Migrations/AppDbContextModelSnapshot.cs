@@ -232,6 +232,97 @@ namespace csm.Server.Migrations
                     b.ToTable("Cores");
                 });
 
+            modelBuilder.Entity("csm.Server.Models.Ladder", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("FetchedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Queue")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Server")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("Tier")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FetchedAt");
+
+                    b.HasIndex("Server", "FetchedAt");
+
+                    b.ToTable("Ladders");
+                });
+
+            modelBuilder.Entity("csm.Server.Models.LadderEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("FetchedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("FreshBlood")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("GameName")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<bool>("HotStreak")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Inactive")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("LadderId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LeaguePoints")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Losses")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProfileIconId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Puuid")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("TagLine")
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<bool>("Veteran")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Wins")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LadderId", "LeaguePoints");
+
+                    b.ToTable("LadderEntries");
+                });
+
             modelBuilder.Entity("csm.Server.Models.Matchup", b =>
                 {
                     b.Property<int>("Id")
@@ -487,6 +578,17 @@ namespace csm.Server.Migrations
                     b.ToTable("Summoners");
                 });
 
+            modelBuilder.Entity("csm.Server.Models.LadderEntry", b =>
+                {
+                    b.HasOne("csm.Server.Models.Ladder", "Ladder")
+                        .WithMany("Entries")
+                        .HasForeignKey("LadderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Ladder");
+                });
+
             modelBuilder.Entity("csm.Server.Models.Matchup", b =>
                 {
                     b.HasOne("csm.Server.Models.Build", null)
@@ -499,6 +601,11 @@ namespace csm.Server.Migrations
             modelBuilder.Entity("csm.Server.Models.Build", b =>
                 {
                     b.Navigation("Matchups");
+                });
+
+            modelBuilder.Entity("csm.Server.Models.Ladder", b =>
+                {
+                    b.Navigation("Entries");
                 });
 #pragma warning restore 612, 618
         }
