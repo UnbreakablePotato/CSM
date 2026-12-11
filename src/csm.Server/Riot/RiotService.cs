@@ -56,6 +56,41 @@ namespace csm.Server.Riot
             }
         }
 
+        public async Task<DTO.Puuid?> GetAccountInfoAsync(string region, string puuid)
+        {
+            var route = RegionRouter.Resolve(region);
+            var regionalServer = route.Regional;
+
+            try
+            {
+                using var response = await SendGetAsync($"https://{regionalServer}.api.riotgames.com/riot/account/v1/accounts/by-puuid/{puuid}?api_key={api_key}");
+                DTO.Puuid? puuidInfo = await response.Content.ReadFromJsonAsync<DTO.Puuid>();
+                return puuidInfo;
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine(ex.Message);
+                throw new Exception("Error occurred while making HTTP request to by-puuid endpoint.", ex);
+            }
+        }
+
+        public async Task<DTO.Summoner?> GetSummonerAsync(string region,string puuid)
+        {
+            var route = RegionRouter.Resolve(region);
+            var platformServer = route.Platform;
+            try
+            {
+                using var response = await SendGetAsync($"https://{platformServer}.api.riotgames.com/lol/summoner/v4/summoners/by-puuid/{puuid}?api_key={api_key}");
+                DTO.Summoner? summonerInfo = await response.Content.ReadFromJsonAsync<DTO.Summoner>();
+                return summonerInfo;
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine(ex.Message);
+                throw new Exception("Error occurred while making HTTP request to summoner by-puuid endpoint.", ex);
+            }
+        }
+
         public async Task<LeagueEntryDTO?> GetLEDTO(string region, string puuid)
         {
             var route = RegionRouter.Resolve(region);

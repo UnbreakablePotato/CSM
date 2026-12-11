@@ -41,7 +41,7 @@ namespace csm.Server.Pipeline
                             continue;
                         }
 
-                        await _sharedQueue.LadderChannel.Writer.WriteAsync(ladder, stoppingToken);
+                        await _sharedQueue.LadderChannel.Writer.WriteAsync(new LadderData(region, ladder), stoppingToken);
 
                         foreach (var entry in ladder.Entries)
                         {

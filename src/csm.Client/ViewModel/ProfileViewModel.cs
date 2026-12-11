@@ -30,7 +30,7 @@ public partial class ProfileViewModel : ObservableObject
         _apiService = apiService;
         _datadragon = datadragon;
 
-        if (player is null)
+        if (player == null)
             return;
 
         Region = string.IsNullOrWhiteSpace(server) ? "EUW" : server;

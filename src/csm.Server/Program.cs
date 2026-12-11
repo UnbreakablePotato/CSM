@@ -17,6 +17,7 @@ builder.Services.AddHostedService<Initial>();
 builder.Services.AddHostedService<MatchIdWorker>();
 builder.Services.AddHostedService<MatchDataWorker>();
 builder.Services.AddHostedService<DBWorker>();
+builder.Services.AddHostedService<DelayedDBWorker>();
 
 builder.Services.AddSingleton<SharedQueue>();
 
@@ -29,6 +30,7 @@ builder.Services.AddScoped<csm.Server.Services.SummonerService>();
 builder.Services.AddScoped<csm.Server.Services.TierlistService>();
 builder.Services.AddScoped<csm.Server.Services.BuildService>();
 builder.Services.AddScoped<csm.Server.Services.DragontailService>();
+builder.Services.AddScoped<csm.Server.Services.LadderService>();
 
 builder.Services.AddDbContext<csm.Server.Data.AppDbContext>(options =>
 {
@@ -117,11 +119,22 @@ summoner.MapPut("/{server}/{name}/refresh", lambda)
 
 var ladder = app.MapGroup("/api/v1/ladder");
 
+ladder.MapGet("/", async (csm.Server.Services.LadderService ladderService) =>
+{
+    var obj = await ladderService.GetLadderAsync();
+
+    if (obj == null)
+    {
+        return Results.NotFound("Could not return the ranked ladder");
+    }
+
+    return Results.Ok(obj);
+});
 
 //Get ladder for a specific server
-ladder.MapGet("/{server}", async (string server, RiotService riotService) =>
+ladder.MapGet("/{server}", async (string server, csm.Server.Services.LadderService ladderService) =>
 {
-    var obj = await riotService.GetLadder(server);
+    var obj = await ladderService.GetLadderByServerAsync(server);
 
     if (obj == null)
     {
@@ -129,9 +142,7 @@ ladder.MapGet("/{server}", async (string server, RiotService riotService) =>
     }
 
     return Results.Ok(obj);
-
-}
-);
+});
 
 //Update ladder with PUT req
 //ladder.MapPut("/{server}", lambda)
@@ -143,6 +154,16 @@ var build = app.MapGroup("/api/v1/champions");
 Get a champions build based on tier and lane 
 build.MapGet("/{championName}", (string championName, string lane, string tier) => ...) 
 */
+
+build.MapGet("/{championName}", async (csm.Server.Services.BuildService buildService, string championName) =>
+{
+    var obj = await buildService.GetBuildAsync(championName);
+    if (obj == null)
+    {
+        return Results.NotFound($"Could not return a build for champion '{championName}'");
+    }
+    return Results.Ok(obj);
+});
 
 build.MapGet("/{championName}/{position}", async (csm.Server.Services.BuildService buildService, string championName, string position) =>
 {

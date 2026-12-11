@@ -39,3 +39,27 @@ GET {{csm.Server_HostAddress}}/api/v1/summoner/euw/super%20carry/gank/
 Accept: application/json
 
 ###
+
+GET {{csm.Server_HostAddress}}/api/v1/tierlist/TOP
+Accept: application/json
+
+###
+
+GET {{csm.Server_HostAddress}}/api/v1/tierlist/
+Accept: application/json
+
+###
+
+GET {{csm.Server_HostAddress}}/api/v1/champions/LeeSin/JUNGLE
+Accept: application/json
+
+###
+
+GET {{csm.Server_HostAddress}}/api/v1/ladder
+Accept: application/json
+
+###
+GET {{csm.Server_HostAddress}}/api/v1/ladder/euw1
+Accept: application/json
+
+###

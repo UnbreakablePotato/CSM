@@ -1,5 +1,6 @@
 ﻿using System.Collections.Concurrent;
 using System.Threading.Channels;
+using csm.Server.Models;
 
 namespace csm.Server.Pipeline
 {
@@ -8,9 +9,11 @@ namespace csm.Server.Pipeline
     public record Match(string region, string matchid);
 
     public record MatchData(string region, DTO.Match.MatchResponse matchData);
+
+    public record LadderData(string region, DTO.Ladder ladder);
     public class SharedQueue
     {
-        public Channel<DTO.Ladder> LadderChannel { get; } = Channel.CreateUnbounded<DTO.Ladder>();
+        public Channel<LadderData> LadderChannel { get; } = Channel.CreateUnbounded<LadderData>();
         public Channel<string> PuuidsChannel { get; } = Channel.CreateUnbounded<string>();
 
         public Channel<Match> MatchIdsChannel { get; } = Channel.CreateUnbounded<Match>();

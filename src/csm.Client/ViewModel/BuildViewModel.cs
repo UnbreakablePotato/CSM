@@ -16,15 +16,18 @@ public partial class BuildViewModel : ObservableObject
     private readonly IDataDragonService? _datadragon;
     private readonly ILCUApiService? _lcuService;
 
+    private readonly ClientCache _cache;
+
     [ObservableProperty]
     private bool _isLoading;
 
-    public BuildViewModel(TierlistRow? champion = null, INavigationService? navigationService = null, ICSMApiService? apiService = null, IDataDragonService? datadragon = null, ILCUApiService? lcuService = null)
+    public BuildViewModel(TierlistRow? champion = null, INavigationService? navigationService = null, ICSMApiService? apiService = null, IDataDragonService? datadragon = null, ILCUApiService? lcuService = null, ClientCache? cache = null)
     {
         _navigationService = navigationService;
         _apiService = apiService;
         _datadragon = datadragon;
         _lcuService = lcuService;
+        _cache = cache ?? new ClientCache(new Microsoft.Extensions.Caching.Memory.MemoryCache(new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions()));
 
         if (champion is null)
             return;
@@ -42,7 +45,8 @@ public partial class BuildViewModel : ObservableObject
     public async Task LoadBuildAsync(CancellationToken cancellationToken = default)
     {
         IsLoading = true;
-        try
+
+            try
         {
             Task<BitmapImage?>? championIconTask = null;
             Task<BitmapImage?>? passIconTask = null;
@@ -63,10 +67,21 @@ public partial class BuildViewModel : ObservableObject
                 rIconTask = _datadragon.GetChampionAbilityIcon(ChampionName, "R", cancellationToken);
             }
 
+            string cacheKey = $"Build_{ChampionName}_{Position}";
             DTO.Build? response = null;
-            if (_apiService is not null && !string.IsNullOrWhiteSpace(ChampionName))
+
+            if (!string.IsNullOrWhiteSpace(ChampionName))
             {
-                response = await _apiService.GetBuildAsync(ChampionName, Position, cancellationToken);
+                response = _cache.Get<DTO.Build>(cacheKey);
+
+                if (response is null && _apiService is not null)
+                {
+                    response = await _apiService.GetBuildAsync(ChampionName, Position, cancellationToken);
+                    if (response is not null)
+                    {
+                        _cache.Set<DTO.Build>(cacheKey, response, TimeSpan.FromMinutes(10));
+                    }
+                }
             }
 
             if (championIconTask is not null)

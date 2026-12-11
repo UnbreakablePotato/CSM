@@ -16,23 +16,35 @@ namespace csm.Server.Services
 
         public async Task<DTO.Tierlist?> GetTierlistAsync()
         {
-            var intermediate = await _context.Builds
+            var buildsByPosition = await _context.Builds
                 .AsNoTracking()
-                .Where(x => x.GamesPlayed > 0 && x.ChampionName != null)
+                .Where(x => x.GamesPlayed > 0 && x.ChampionName != null && x.Position != null && x.Position != "")
+                .GroupBy(x => new { x.ChampionName, x.Position })
+                .Select(y => new
+                {
+                    ChampionName = y.Key.ChampionName!,
+                    Position = y.Key.Position!,
+                    GamesPlayed = y.Sum(x => x.GamesPlayed),
+                    WeightedWinrate = y.Sum(x => x.Winrate * x.GamesPlayed)
+                })
+                .ToListAsync();
+
+            if (buildsByPosition == null || buildsByPosition.Count == 0)
+            {
+                return null;
+            }
+
+            var intermediate = buildsByPosition
                 .GroupBy(x => x.ChampionName)
                 .Select(y => new
                 {
                     ChampionName = y.Key,
+                    Position = y.OrderByDescending(x => x.GamesPlayed).First().Position,
                     TotalGames = y.Sum(x => x.GamesPlayed),
-                    Winrate = y.Sum(x => x.Winrate * x.GamesPlayed) / y.Sum(x => x.GamesPlayed),
+                    Winrate = y.Sum(x => x.WeightedWinrate) / y.Sum(x => x.GamesPlayed)
                 })
                 .OrderByDescending(x => x.Winrate)
-                .ToListAsync();
-
-            if (intermediate == null || intermediate.Count == 0)
-            {
-                return null;
-            }
+                .ToList();
 
             var tierlist = new DTO.Tierlist();
             var rank = 1;
@@ -41,11 +53,17 @@ namespace csm.Server.Services
 
             foreach (var item in intermediate)
             {
-                double pickrate = TotalGames > 0 ? Math.Round((double)item.TotalGames / (TotalGames/10) * 100, 1) : 0;
+                double pickrate = 0;
+                if (TotalGames > 0)
+                {
+                    pickrate = Math.Round((double)item.TotalGames / (TotalGames / 10) * 100, 1);
+                }
+
                 tierlist.TierlistCollection.Add(new DTO.TierListRow
                 {
                     Rank = rank++,
-                    ChampionName = item.ChampionName!,
+                    ChampionName = item.ChampionName,
+                    Position = item.Position,
                     Winrate = Math.Round(item.Winrate, 1),
                     Pickrate = pickrate,
                     TotalGames = item.TotalGames
