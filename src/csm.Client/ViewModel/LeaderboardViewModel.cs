@@ -13,6 +13,8 @@ public partial class LeaderboardViewModel : ObservableObject
     private readonly ICSMApiService _apiService;
     private readonly IDataDragonService _datadragon;
 
+    private readonly ClientCache _cache;
+
     public ObservableCollection<LeaderboardRow> Players { get; } = [];
 
     [ObservableProperty]
@@ -28,11 +30,12 @@ public partial class LeaderboardViewModel : ObservableObject
 
     public bool IsEmpty => !IsLoading && !HasError && Players.Count == 0;
 
-    public LeaderboardViewModel(INavigationService navigationService, ICSMApiService apiService, IDataDragonService datadragon)
+    public LeaderboardViewModel(INavigationService navigationService, ICSMApiService apiService, IDataDragonService datadragon, ClientCache cache)
     {
         _navigationService = navigationService;
         _apiService = apiService;
         _datadragon = datadragon;
+        _cache = cache;
     }
 
     [RelayCommand]
@@ -40,6 +43,20 @@ public partial class LeaderboardViewModel : ObservableObject
     {
         IsLoading = true;
         ErrorMessage = null;
+
+        var cachedLeaderboard = _cache.Get<IReadOnlyList<LeaderboardRow>>("Leaderboard");
+
+        if (cachedLeaderboard is not null)
+        {
+            Players.Clear();
+            foreach (var row in cachedLeaderboard)
+            {
+                Players.Add(row);
+            }
+            _ = LoadSummonerIcons(Players.ToList(), cancellationToken);
+            IsLoading = false;
+            return;
+        }
 
         try
         {
@@ -64,6 +81,9 @@ public partial class LeaderboardViewModel : ObservableObject
                         Entry = entry
                     });
                 }
+
+                _cache.Set<IReadOnlyList<LeaderboardRow>>("Leaderboard", Players.ToList(), TimeSpan.FromMinutes(10));
+
                 _ = LoadSummonerIcons(Players.ToList(), cancellationToken);
             }
         }
@@ -113,4 +133,71 @@ public partial class LeaderboardViewModel : ObservableObject
         _navigationService.NavigateTo(profileViewModel);
         _ = profileViewModel.LoadProfileAsync();
     }
+
+    [RelayCommand]
+    public async Task LoadServerLeaderboard(string server, CancellationToken cancellationToken = default)
+    {
+        IsLoading = true;
+        ErrorMessage = null;
+        var cachedLeaderboard = _cache.Get<IReadOnlyList<LeaderboardRow>>($"Leaderboard_{server}");
+        if (cachedLeaderboard is not null)
+        {
+            Players.Clear();
+            foreach (var row in cachedLeaderboard)
+            {
+                Players.Add(row);
+            }
+            _ = LoadSummonerIcons(Players.ToList(), cancellationToken);
+            IsLoading = false;
+            return;
+        }
+        try
+        {
+            var response = await _apiService.GetServerSpecificLeaderboardAsync(server, cancellationToken);
+            Players.Clear();
+            if (response?.Entries is { Count: > 0 } entries)
+            {
+                int rank = 1;
+                foreach (var entry in entries.OrderByDescending(e => e.LeaguePoints))
+                {
+                    Players.Add(new LeaderboardRow
+                    {
+                        Rank = rank++,
+                        Server = server,
+                        GameName = entry.GameName ?? string.Empty,
+                        TagLine = entry.TagLine ?? string.Empty,
+                        LeaguePoints = entry.LeaguePoints,
+                        Wins = entry.Wins,
+                        Losses = entry.Losses,
+                        ProfileIconId = entry.ProfileIconId,
+                        Entry = entry
+                    });
+                }
+                _cache.Set<IReadOnlyList<LeaderboardRow>>($"Leaderboard_{server}", Players.ToList(), TimeSpan.FromMinutes(10));
+                _ = LoadSummonerIcons(Players.ToList(), cancellationToken);
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Task was canceled, do not set an error message
+        }
+        catch (HttpRequestException httpEx)
+        {
+            ErrorMessage = $"Error loading leaderboard for server '{server}': {httpEx.Message}";
+        }
+        catch (TaskCanceledException)
+        {
+            ErrorMessage = "Loading leaderboard was canceled.";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error loading leaderboard for server '{server}': {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
+            OnPropertyChanged(nameof(IsEmpty));
+        }
+    }
+
 }

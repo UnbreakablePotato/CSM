@@ -13,6 +13,7 @@ public partial class TierlistViewModel : ObservableObject
     private readonly IDataDragonService _datadragon;
     private readonly ILCUApiService _lcuService;
 
+    private readonly ClientCache _cache;
     public ObservableCollection<TierlistRow> Champions { get; } = [];
 
     [ObservableProperty]
@@ -28,12 +29,13 @@ public partial class TierlistViewModel : ObservableObject
 
     public bool IsEmpty => !IsLoading && !HasError && Champions.Count == 0;
 
-    public TierlistViewModel(INavigationService navigationService, ICSMApiService apiService, IDataDragonService datadragon, ILCUApiService lcuService)
+    public TierlistViewModel(INavigationService navigationService, ICSMApiService apiService, IDataDragonService datadragon, ILCUApiService lcuService, ClientCache cache)
     {
         _navigationService = navigationService;
         _apiService = apiService;
         _datadragon = datadragon;
         _lcuService = lcuService;
+        _cache = cache;
     }
 
     [RelayCommand]
@@ -41,6 +43,21 @@ public partial class TierlistViewModel : ObservableObject
     {
         IsLoading = true;
         ErrorMessage = null;
+
+        var cachedTierlist = _cache.Get<IReadOnlyList<TierlistRow>>("Tierlist");
+
+        if (cachedTierlist is not null)
+        {
+            Champions.Clear();
+            foreach (var row in cachedTierlist)
+            {
+                Champions.Add(row);
+            }
+            _ = LoadIconsAsync(Champions.ToList(), cancellationToken);
+            IsLoading = false;
+            return;
+        }
+
 
         try
         {
@@ -61,6 +78,8 @@ public partial class TierlistViewModel : ObservableObject
                         GamesPlayed = (int)Math.Round(row.TotalGames)
                     });
                 }
+
+                _cache.Set<IReadOnlyList<TierlistRow>>("Tierlist", Champions.ToList(), TimeSpan.FromMinutes(10));
 
                 _ = LoadIconsAsync(Champions.ToList(), cancellationToken);
             }
@@ -103,8 +122,74 @@ public partial class TierlistViewModel : ObservableObject
     [RelayCommand]
     private void OpenBuild(TierlistRow? champion)
     {
-        var buildViewModel = new BuildViewModel(champion, _navigationService, _apiService, _datadragon, _lcuService);
+        var buildViewModel = new BuildViewModel(champion, _navigationService, _apiService, _datadragon, _lcuService, _cache);
         _navigationService.NavigateTo(buildViewModel);
         _ = buildViewModel.LoadBuildAsync();
+    }
+
+    [RelayCommand]
+
+    public async Task LoadSpecificTierList(string position, CancellationToken cancellationToken = default)
+    {
+        IsLoading = true;
+        ErrorMessage = null;
+
+        var cachedTierlist = _cache.Get<IReadOnlyList<TierlistRow>>($"Tierlist_{position}");
+
+        if (cachedTierlist is not null)
+        {
+            Champions.Clear();
+            foreach (var row in cachedTierlist)
+            {
+                Champions.Add(row);
+            }
+            _ = LoadIconsAsync(Champions.ToList(), cancellationToken);
+            IsLoading = false;
+            return;
+        }
+
+        try
+        {
+            var response = await _apiService.GetSpecificTierlistAsync(position, cancellationToken);
+            Champions.Clear();
+            if (response?.TierlistCollection is { Count: > 0 } rows)
+            {
+                foreach (var row in rows.OrderBy(r => r.Rank))
+                {
+                    Champions.Add(new TierlistRow
+                    {
+                        Rank = row.Rank,
+                        Name = row.ChampionName,
+                        Position = row.Position,
+                        WinRate = row.Winrate / 100.0,
+                        PickRate = row.Pickrate / 100.0,
+                        GamesPlayed = (int)Math.Round(row.TotalGames)
+                    });
+                }
+                _cache.Set<IReadOnlyList<TierlistRow>>($"Tierlist_{position}", Champions.ToList(), TimeSpan.FromMinutes(10));
+                _ = LoadIconsAsync(Champions.ToList(), cancellationToken);
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Navigation cancelled the request; do not display an error.
+        }
+        catch (TaskCanceledException)
+        {
+            ErrorMessage = "Request timed out while contacting the CSM server.";
+        }
+        catch (HttpRequestException ex)
+        {
+            ErrorMessage = $"Unable to reach the CSM server ({ex.Message}).";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Failed to load tier list: {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
+            OnPropertyChanged(nameof(IsEmpty));
+        }
     }
 }
