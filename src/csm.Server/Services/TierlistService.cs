@@ -88,7 +88,7 @@ namespace csm.Server.Services
                 .OrderByDescending(x => x.Winrate)
                 .ToListAsync();
 
-            if (intermediate == null || intermediate.Count == 0)
+            if (intermediate == null || intermediate.Count == 0 )
             {
                 return null;
             }
@@ -100,7 +100,13 @@ namespace csm.Server.Services
 
             foreach (var item in intermediate)
             {
-                // we devide total games by 2 in the pickrate calculation since there are 2 players in a game
+
+                if (item.TotalGames < 150)
+                {
+                    continue;
+                }
+
+                // we devide total games by 2 in the pickrate calculation since there are 2 players in the position in a game
                 // we just want to know the percentage of games that champion was played in a specific position, not the total number of players that played it
                 double pickrate = TotalGames > 0 ? Math.Round((double)item.TotalGames / (TotalGames/2) * 100, 1) : 0; 
                 tierlist.TierlistCollection.Add(new DTO.TierListRow
