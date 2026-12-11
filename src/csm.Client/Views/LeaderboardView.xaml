@@ -56,12 +56,32 @@
         <!-- Transparent Layout Container (no outer box) -->
         <Grid Margin="40,20" MaxWidth="1000">
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="36"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
+            <!-- Region Selector -->
+            <StackPanel Grid.Row="0"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        Margin="0,0,0,12">
+                <TextBlock Text="REGION"
+                           Style="{StaticResource TableHeaderText}"
+                           Margin="0,0,10,0"/>
+                <ComboBox Width="90"
+                          Height="30"
+                          VerticalContentAlignment="Center"
+                          HorizontalContentAlignment="Center"
+                          FontSize="14"
+                          FontWeight="Bold"
+                          ItemsSource="{Binding Regions}"
+                          SelectedItem="{Binding SelectedRegion}"/>
+            </StackPanel>
+
             <!-- Transparent Header directly on the background -->
-            <Border Grid.Row="0"
+            <Border Grid.Row="1"
             BorderBrush="#40FFFFFF"
             BorderThickness="0,0,0,1"
             Margin="0,0,0,6"
@@ -84,7 +104,7 @@
             </Border>
 
             <!-- Scrollable Rows -->
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
                 <ItemsControl ItemsSource="{Binding Players}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
@@ -158,7 +178,7 @@
             </ScrollViewer>
 
             <!-- Loading State -->
-            <Border Grid.Row="1"
+            <Border Grid.Row="2"
             Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"
             Background="#66102D50"
             BorderBrush="#26FFFFFF"
@@ -174,7 +194,7 @@
             </Border>
 
             <!-- Error State -->
-            <Border Grid.Row="1"
+            <Border Grid.Row="2"
             Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}"
             Background="#80102D50"
             BorderBrush="#66FF6B6B"
@@ -212,7 +232,7 @@
             </Border>
 
             <!-- Empty State -->
-            <Border Grid.Row="1"
+            <Border Grid.Row="2"
             Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}"
             Background="#66102D50"
             BorderBrush="#26FFFFFF"

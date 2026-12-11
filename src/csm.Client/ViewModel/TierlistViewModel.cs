@@ -16,6 +16,13 @@ public partial class TierlistViewModel : ObservableObject
     private readonly ClientCache _cache;
     public ObservableCollection<TierlistRow> Champions { get; } = [];
 
+    public IReadOnlyList<string> Positions { get; } = ["ALL", "TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"];
+
+    [ObservableProperty]
+    private string _selectedPosition = "ALL";
+
+    private CancellationTokenSource? _selectedPositionCts;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     private bool _isLoading;
@@ -38,8 +45,45 @@ public partial class TierlistViewModel : ObservableObject
         _cache = cache;
     }
 
+    partial void OnSelectedPositionChanged(string value)
+    {
+        _ = LoadSelectedRegionAsync(value);
+    }
+
+    private void CancelPendingPositionLoad()
+    {
+        var previous = _selectedPositionCts;
+        _selectedPositionCts     = null;
+        if (previous is not null)
+        {
+            previous.Cancel();
+            previous.Dispose();
+        }
+    }
+
+    private async Task LoadSelectedRegionAsync(string server)
+    {
+        CancelPendingPositionLoad();
+        var cts = new CancellationTokenSource();
+        _selectedPositionCts = cts;
+        try
+        {
+            await LoadTierlistAsync(cts.Token);
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            // Navigation cancelled the request; do not display an error.
+        }
+    }
+
     [RelayCommand]
     public async Task LoadTierlistAsync(CancellationToken cancellationToken = default)
+    {
+        //CancelPendingPositionLoad();
+       await LoadSpecificTierList(SelectedPosition, cancellationToken);
+    }
+
+    private async Task LoadAll(CancellationToken cancellationToken)
     {
         IsLoading = true;
         ErrorMessage = null;
@@ -133,6 +177,12 @@ public partial class TierlistViewModel : ObservableObject
     {
         IsLoading = true;
         ErrorMessage = null;
+
+        if (position == "ALL")
+        {
+            await LoadAll(cancellationToken);
+            return;
+        }
 
         var cachedTierlist = _cache.Get<IReadOnlyList<TierlistRow>>($"Tierlist_{position}");
 

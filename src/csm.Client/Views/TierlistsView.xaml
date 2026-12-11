@@ -55,12 +55,32 @@
         <!-- Transparent Layout Container (no outer box) -->
         <Grid Margin="40,20" MaxWidth="1000">
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="36"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
+            <!-- Region Selector -->
+            <StackPanel Grid.Row="0"
+                Orientation="Horizontal"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
+                Margin="0,0,0,12">
+                <TextBlock Text="POSITION"
+                   Style="{StaticResource TableHeaderText}"
+                   Margin="0,0,10,0"/>
+                <ComboBox Width="90"
+                  Height="30"
+                  VerticalContentAlignment="Center"
+                  HorizontalContentAlignment="Center"
+                  FontSize="14"
+                  FontWeight="Bold"
+                  ItemsSource="{Binding Positions}"
+                  SelectedItem="{Binding SelectedPosition}"/>
+            </StackPanel>
+
             <!-- Transparent Header directly on the background -->
-            <Border Grid.Row="0"
+            <Border Grid.Row="1"
                     BorderBrush="#40FFFFFF"
                     BorderThickness="0,0,0,1"
                     Margin="0,0,0,6"
@@ -83,7 +103,7 @@
             </Border>
 
             <!-- Scrollable Rows -->
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
                 <ItemsControl ItemsSource="{Binding Champions}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>

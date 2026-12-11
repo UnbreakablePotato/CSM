@@ -14,12 +14,19 @@ public partial class LeaderboardViewModel : ObservableObject
     private readonly IDataDragonService _datadragon;
 
     private readonly ClientCache _cache;
+    private CancellationTokenSource? _regionLoadCts;
 
     public ObservableCollection<LeaderboardRow> Players { get; } = [];
+
+    public IReadOnlyList<string> Regions { get; } = ["EUW1", "EUN1", "NA1", "KR"];
+
+    [ObservableProperty]
+    private string _selectedRegion = "EUW1";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     private bool _isLoading;
+
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasError))]
@@ -38,76 +45,47 @@ public partial class LeaderboardViewModel : ObservableObject
         _cache = cache;
     }
 
-    [RelayCommand]
-    public async Task LoadLeaderboardAsync(CancellationToken cancellationToken = default)
+    partial void OnSelectedRegionChanged(string value)
     {
-        IsLoading = true;
-        ErrorMessage = null;
+        _ = LoadSelectedRegionAsync(value);
+    }
 
-        var cachedLeaderboard = _cache.Get<IReadOnlyList<LeaderboardRow>>("Leaderboard");
-
-        if (cachedLeaderboard is not null)
+    private void CancelPendingRegionLoad()
+    {
+        var previous = _regionLoadCts;
+        _regionLoadCts = null;
+        if (previous is not null)
         {
-            Players.Clear();
-            foreach (var row in cachedLeaderboard)
-            {
-                Players.Add(row);
-            }
-            _ = LoadSummonerIcons(Players.ToList(), cancellationToken);
-            IsLoading = false;
-            return;
+            previous.Cancel();
+            previous.Dispose();
         }
+    }
+
+    private async Task LoadSelectedRegionAsync(string server)
+    {
+        CancelPendingRegionLoad();
+        var cts = new CancellationTokenSource();
+        _regionLoadCts = cts;
 
         try
         {
-            var response = await _apiService.GetLeaderboardAsync(cancellationToken);
-            Players.Clear();
-            if (response?.Entries is { Count: > 0 } entries)
-            {
-                string server = string.IsNullOrWhiteSpace(response.Server) ? "EUW" : response.Server;
-                int rank = 1;
-                foreach (var entry in entries.OrderByDescending(e => e.LeaguePoints))
-                {
-                    Players.Add(new LeaderboardRow
-                    {
-                        Rank = rank++,
-                        Server = server,
-                        GameName = entry.GameName ?? string.Empty,
-                        TagLine = entry.TagLine ?? string.Empty,
-                        LeaguePoints = entry.LeaguePoints,
-                        Wins = entry.Wins,
-                        Losses = entry.Losses,
-                        ProfileIconId = entry.ProfileIconId,
-                        Entry = entry
-                    });
-                }
-
-                _cache.Set<IReadOnlyList<LeaderboardRow>>("Leaderboard", Players.ToList(), TimeSpan.FromMinutes(10));
-
-                _ = LoadSummonerIcons(Players.ToList(), cancellationToken);
-            }
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            // Task was canceled, do not set an error message
-        }
-        catch (HttpRequestException httpEx)
-        {
-            ErrorMessage = $"Error loading leaderboard: {httpEx.Message}";
-        }
-        catch (TaskCanceledException)
-        {
-            ErrorMessage = "Loading leaderboard was canceled.";
-        }
-        catch (Exception ex)
-        {
-            ErrorMessage = $"Error loading leaderboard: {ex.Message}";
+            await LoadServerLeaderboard(server, cts.Token);
         }
         finally
         {
-            IsLoading = false;
-            OnPropertyChanged(nameof(IsEmpty));
+            if (ReferenceEquals(_regionLoadCts, cts))
+            {
+                _regionLoadCts = null;
+                cts.Dispose();
+            }
         }
+    }
+
+    [RelayCommand]
+    public async Task LoadLeaderboardAsync(CancellationToken cancellationToken = default)
+    {
+        CancelPendingRegionLoad();
+        await LoadServerLeaderboard(SelectedRegion, cancellationToken);
     }
 
     private async Task LoadSummonerIcons(IReadOnlyList<LeaderboardRow> entries, CancellationToken cancellationToken)
@@ -195,8 +173,11 @@ public partial class LeaderboardViewModel : ObservableObject
         }
         finally
         {
-            IsLoading = false;
-            OnPropertyChanged(nameof(IsEmpty));
+            if (!cancellationToken.IsCancellationRequested)
+            {
+                IsLoading = false;
+                OnPropertyChanged(nameof(IsEmpty));
+            }
         }
     }
 
