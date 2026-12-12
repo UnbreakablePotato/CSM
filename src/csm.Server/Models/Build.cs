@@ -9,23 +9,9 @@ namespace csm.Server.Models
     nameof(Item0),
     nameof(Item1),
     nameof(Item2),
-    nameof(Item3),
-    nameof(Item4),
-    nameof(Item5),
-    nameof(Item6),
     nameof(Spell1),
     nameof(Spell2),
-    nameof(PrimaryStyle),
     nameof(Perk1),
-    nameof(Perk2),
-    nameof(Perk3),
-    nameof(Perk4),
-    nameof(SecondaryStyle),
-    nameof(SubPerk1),
-    nameof(SubPerk2),
-    nameof(Defense),
-    nameof(Flex),
-    nameof(Offense),
     IsUnique = true
     )]
     public class Build
