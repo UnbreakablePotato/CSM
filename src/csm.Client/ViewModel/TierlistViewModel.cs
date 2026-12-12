@@ -47,7 +47,7 @@ public partial class TierlistViewModel : ObservableObject
 
     partial void OnSelectedPositionChanged(string value)
     {
-        _ = LoadSelectedRegionAsync(value);
+        _ = LoadSelectedPositionAsync(value);
     }
 
     private void CancelPendingPositionLoad()
@@ -61,7 +61,7 @@ public partial class TierlistViewModel : ObservableObject
         }
     }
 
-    private async Task LoadSelectedRegionAsync(string server)
+    private async Task LoadSelectedPositionAsync(string server)
     {
         CancelPendingPositionLoad();
         var cts = new CancellationTokenSource();
