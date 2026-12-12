@@ -26,17 +26,17 @@ public class DataDragonService : IDataDragonService, IDisposable
 
     private static readonly Dictionary<string, string> FallbackRankIconPaths = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["IRON"] = "img/ranked/Ranked_Iron.png",
-        ["BRONZE"] = "img/ranked/Ranked_Bronze.png",
-        ["SILVER"] = "img/ranked/Ranked_Silver.png",
-        ["GOLD"] = "img/ranked/Ranked_Gold.png",
-        ["PLATINUM"] = "img/ranked/Ranked_Platinum.png",
-        ["EMERALD"] = "img/ranked/Ranked_Emerald.png",
-        ["DIAMOND"] = "img/ranked/Ranked_Diamond.png",
-        ["MASTER"] = "img/ranked/Ranked_Master.png",
-        ["GRANDMASTER"] = "img/ranked/Ranked_GrandMaster.png",
-        ["CHALLENGER"] = "img/ranked/Ranked_Challenger.png",
-        ["PROVISIONAL"] = "img/ranked/Ranked_Provisional.png"
+        ["IRON"] = "Resources/Ranked_Iron.png",
+        ["BRONZE"] = "Resources/Ranked_Bronze.png",
+        ["SILVER"] = "Resources/Ranked_Silver.png",
+        ["GOLD"] = "Resources/Ranked_Gold.png",
+        ["PLATINUM"] = "Resources/Ranked_Platinum.png",
+        ["EMERALD"] = "Resources/Ranked_Platinum.png",
+        ["DIAMOND"] = "Resources/Ranked_Diamond.png",
+        ["MASTER"] = "Resources/Ranked_Master.png",
+        ["GRANDMASTER"] = "Resources/Ranked_GrandMaster.png",
+        ["CHALLENGER"] = "Resources/Ranked_Challenger.png",
+        ["PROVISIONAL"] = "Resources/Ranked_Provisional.png"
     };
 
     public DataDragonService()
