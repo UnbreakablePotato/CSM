@@ -162,15 +162,27 @@ namespace csm.Server.Pipeline
                         {
                             int championId = matchParticipant.ChampionId;
                             string? position = matchParticipant.IndividualPosition;
-                            int item0 = matchParticipant.Item0;
-                            int item1 = matchParticipant.Item1;
-                            int item2 = matchParticipant.Item2;
-                            int item3 = matchParticipant.Item3;
-                            int item4 = matchParticipant.Item4;
-                            int item5 = matchParticipant.Item5;
+                            int[] sortedItems =
+                            [
+                                matchParticipant.Item0,
+                                matchParticipant.Item1,
+                                matchParticipant.Item2,
+                                matchParticipant.Item3,
+                                matchParticipant.Item4,
+                                matchParticipant.Item5
+                            ];
+                            Array.Sort(sortedItems);
+                            Array.Reverse(sortedItems);
+
+                            int item0 = sortedItems[0];
+                            int item1 = sortedItems[1];
+                            int item2 = sortedItems[2];
+                            int item3 = sortedItems[3];
+                            int item4 = sortedItems[4];
+                            int item5 = sortedItems[5];
                             int item6 = matchParticipant.Item6;
-                            int spell1 = matchParticipant.Summoner1Id;
-                            int spell2 = matchParticipant.Summoner2Id;
+                            int spell1 = Math.Min(matchParticipant.Summoner1Id, matchParticipant.Summoner2Id);
+                            int spell2 = Math.Max(matchParticipant.Summoner1Id, matchParticipant.Summoner2Id);
                             int primaryStyle = styles[0].Style;
                             int perk1 = styles[0].Selections[0].Perk;
                             int perk2 = styles[0].Selections[1].Perk;
@@ -191,23 +203,9 @@ namespace csm.Server.Pipeline
                                 x.Item0 == item0 &&
                                 x.Item1 == item1 &&
                                 x.Item2 == item2 &&
-                                x.Item3 == item3 &&
-                                x.Item4 == item4 &&
-                                x.Item5 == item5 &&
-                                x.Item6 == item6 && 
                                 x.Spell1 == spell1 &&
                                 x.Spell2 == spell2 &&
-                                x.PrimaryStyle == primaryStyle &&
-                                x.Perk1 == perk1 &&
-                                x.Perk2 == perk2 &&
-                                x.Perk3 == perk3 &&
-                                x.Perk4 == perk4 &&
-                                x.SecondaryStyle == secondaryStyle &&
-                                x.SubPerk1 == subPerk1 &&
-                                x.SubPerk2 == subPerk2 &&
-                                x.Defense == defense &&
-                                x.Flex == flex &&
-                                x.Offense == offense)
+                                x.Perk1 == perk1)
                                 ?? await dbContext.Builds.FirstOrDefaultAsync(x =>
                                     x.ChampionId == championId &&
                                     x.Position == position &&
@@ -215,23 +213,9 @@ namespace csm.Server.Pipeline
                                     x.Item0 == item0 &&
                                     x.Item1 == item1 &&
                                     x.Item2 == item2 &&
-                                    x.Item3 == item3 &&
-                                    x.Item4 == item4 &&
-                                    x.Item5 == item5 &&
-                                    x.Item6 == item6 &&
                                     x.Spell1 == spell1 &&
                                     x.Spell2 == spell2 &&
-                                    x.PrimaryStyle == primaryStyle &&
-                                    x.Perk1 == perk1 &&
-                                    x.Perk2 == perk2 &&
-                                    x.Perk3 == perk3 &&
-                                    x.Perk4 == perk4 &&
-                                    x.SecondaryStyle == secondaryStyle &&
-                                    x.SubPerk1 == subPerk1 &&
-                                    x.SubPerk2 == subPerk2 &&
-                                    x.Defense == defense &&
-                                    x.Flex == flex &&
-                                    x.Offense == offense,
+                                    x.Perk1 == perk1,
                                     stoppingToken);
 
                             if (existingBuild != null)
