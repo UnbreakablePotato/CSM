@@ -1,6 +1,6 @@
 # CSM
 
-CSM is a League of Legends statistics tool for Ranked Solo/Duo. A background server continuously collects ranked matches from the Riot Games API in four regions (EUW, EUNE, NA and KR), aggregates them into champion and build statistics, and serves them to a Windows desktop client. In the client you can browse tier lists, view the most played build for each champion, follow the Challenger leaderboard, look up players, and import a build's runes straight into the League of Legends client with one click.
+CSM is a League of Legends tool for Ranked Solo/Duo. A background server continuously collects ranked matches from the Riot Games API in four regions (EUW, EUNE, NA and KR), aggregates them into champion and build statistics, and serves them to a Windows desktop client. In the client you can browse tier lists, view the most played build for each champion, follow the Challenger leaderboard, look up players, and import a build's runes straight into the League of Legends client with one click.
 
 ![CSM home page](src/csm.Client/Resources/HomepageCSM.png)
 
