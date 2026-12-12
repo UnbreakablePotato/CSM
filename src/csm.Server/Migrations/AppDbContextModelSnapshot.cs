@@ -116,7 +116,7 @@ namespace csm.Server.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ChampionId", "Tier", "Position", "Item0", "Item1", "Item2", "Item3", "Item4", "Item5", "Item6", "Spell1", "Spell2", "PrimaryStyle", "Perk1", "Perk2", "Perk3", "Perk4", "SecondaryStyle", "SubPerk1", "SubPerk2", "Defense", "Flex", "Offense")
+                    b.HasIndex("ChampionId", "Tier", "Position", "Item0", "Item1", "Item2", "Spell1", "Spell2", "Perk1")
                         .IsUnique()
                         .HasFilter("[Tier] IS NOT NULL AND [Position] IS NOT NULL");
 
