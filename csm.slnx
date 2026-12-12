@@ -3,4 +3,8 @@
     <Project Path="src/csm.Client/csm.Client.csproj" />
     <Project Path="src/csm.Server/csm.Server.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/csm.Client.Tests/csm.Client.Tests.csproj" />
+    <Project Path="tests/csm.Server.Tests/csm.Server.Tests.csproj" />
+  </Folder>
 </Solution>
