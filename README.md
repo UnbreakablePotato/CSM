@@ -2,29 +2,29 @@
 
 CSM is a League of Legends statistics tool for Ranked Solo/Duo. A background server continuously collects ranked matches from the Riot Games API in four regions (EUW, EUNE, NA and KR), aggregates them into champion and build statistics, and serves them to a Windows desktop client. In the client you can browse tier lists, view the most played build for each champion, follow the Challenger leaderboard, look up players, and import a build's runes straight into the League of Legends client with one click.
 
-![CSM home page](docs/images/home.png)
+![CSM home page](src/csm.Client/Resources/HomepageCSM.png)
 
 ## Features
 
 ### Tier lists
 Champions ranked by win rate, with pick rate and number of games. You can see all positions at once or filter by position (Top, Jungle, Middle, Bottom, Support). Click a champion to open its build.
 
-![Tier list](docs/images/tierlist.png)
+![Tier list](src/csm.Client/Resources/AllTierlistCSM.png)
 
 ### Champion builds
 The most played build for a champion: items, summoner spells and runes, along with the build's win rate, pick rate and number of games. **One-click import** creates the rune page in the League of Legends client if it's running.
 
-![Fizz build page](docs/images/build.png)
+![Fizz build page](src/csm.Client/Resources/FizzBuildCSM.png)
 
 ### Leaderboard
 The top 50 Challenger players for each region, with win rate, LP and games played. Click a player to open their profile.
 
-![Leaderboard](docs/images/leaderboard.png)
+![Leaderboard](src/csm.Client/Resources/LeaderboardEUW.png)
 
 ### Player profiles
 Search for any player by region and Riot ID (`name#tag`) from the home page or the search bar. A profile shows the player's rank, overall win rate and KDA, their most played champions, and recent matches with items and summoner spells.
 
-![Player profile](docs/images/profile.png)
+![Player profile](src/csm.Client/Resources/ProfileCSM.png)
 
 ## How it works
 
